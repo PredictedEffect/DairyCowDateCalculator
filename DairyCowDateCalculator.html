@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dairy Cow Date Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f8f4; color: #1a3a25; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    h1 { font-size: 2rem; font-weight: 700; color: #2d6a4f; margin-bottom: 6px; }
+    .subtitle { color: #6b8f71; font-size: 0.95rem; margin-bottom: 32px; text-align: center; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .card { background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.10); border: 1px solid #d0e8d4; width: 100%; max-width: 600px; overflow: hidden; }
+    .tabs { display: flex; border-bottom: 1px solid #d0e8d4; }
+    .tab { flex: 1; padding: 16px 8px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: none; background: none; color: #6b8f71; transition: all 0.2s; }
+    .tab.active { background: #2d6a4f; color: white; }
+    .tab:not(.active):hover { background: #eaf4ec; color: #1a3a25; }
+    .panel { display: none; padding: 40px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.4rem; font-weight: 700; color: #2d6a4f; margin-bottom: 6px; }
+    .desc { color: #6b8f71; font-size: 0.875rem; margin-bottom: 28px; }
+    .field { margin-bottom: 20px; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; color: #1a3a25; }
+    input[type="date"], input[type="number"] { width: 100%; border: 1px solid #d0e8d4; border-radius: 12px; padding: 12px 16px; font-size: 0.875rem; color: #1a3a25; background: white; outline: none; transition: box-shadow 0.2s; }
+    input:focus { box-shadow: 0 0 0 2px rgba(45,106,79,0.25); }
+    .btn-row { display: flex; gap: 12px; margin-top: 28px; }
+    .btn-primary { flex: 1; background: #2d6a4f; color: white; font-weight: 600; padding: 12px; border-radius: 12px; border: none; cursor: pointer; font-size: 1rem; transition: opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-reset { padding: 12px 20px; border-radius: 12px; border: 1px solid #d0e8d4; background: none; color: #6b8f71; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: background 0.2s; }
+    .btn-reset:hover { background: #eaf4ec; }
+    .error { margin-top: 14px; color: #dc2626; font-size: 0.875rem; font-weight: 500; }
+    .result-box { margin-top: 28px; background: #eaf4ec; border-radius: 12px; padding: 0 24px; border: 1px solid #d0e8d4; }
+    .result-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #d0e8d4; }
+    .result-row:last-child { border-bottom: none; }
+    .result-label { font-size: 0.875rem; color: #6b8f71; }
+    .result-value { font-size: 1rem; font-weight: 700; color: #2d6a4f; }
+    .footer { margin-top: 20px; font-size: 0.75rem; color: #6b8f71; text-align: center; }
+  </style>
+</head>
+<body>
+  
+
+  <div class="header">
+    <h1>🐄 Dairy Cow Date Calculator</h1>
+    <p class="subtitle">Calculate reproductive dates for your herd with precision</p>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('days', this)">Days Between Dates</button>
+      <button class="tab" onclick="showTab('repro', this)">Reproductive Dates</button>
+      <button class="tab" onclick="showTab('conception', this)">Conception Date</button>
+    </div>
+
+    <!-- Days Between Dates -->
+    <div id="panel-days" class="panel active">
+      <h2>Days Between Dates</h2>
+      <p class="desc">Enter the start and end dates to calculate the number of days between them.</p>
+      <div class="field"><label>Start of period</label><input type="date" id="days-start" /></div>
+      <div class="field"><label>End of period</label><input type="date" id="days-end" /></div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calcDays()">Calculate</button>
+        <button class="btn-reset" onclick="resetDays()">Reset</button>
+      </div>
+      <div id="days-error" class="error" style="display:none"></div>
+      <div id="days-result" class="result-box" style="display:none">
+        <div class="result-row"><span class="result-label">Number of days between the two dates:</span><span class="result-value" id="days-output"></span></div>
+      </div>
+    </div>
+
+    <!-- Reproductive Dates -->
+    <div id="panel-repro" class="panel">
+      <h2>Reproductive Dates</h2>
+      <p class="desc">Enter the mating date to calculate expected return to heat and calving date.</p>
+      <div class="field"><label>Mating date</label><input type="date" id="repro-mating" /></div>
+      <div class="field"><label>Gestation length (days)</label><input type="number" id="repro-gestation" value="282" min="200" max="400" /></div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calcRepro()">Calculate</button>
+        <button class="btn-reset" onclick="resetRepro()">Reset</button>
+      </div>
+      <div id="repro-error" class="error" style="display:none"></div>
+      <div id="repro-result" class="result-box" style="display:none">
+        <div class="result-row"><span class="result-label">Expected return to heat:</span><span class="result-value" id="repro-heat"></span></div>
+        <div class="result-row"><span class="result-label">Expected calving date:</span><span class="result-value" id="repro-calving"></span></div>
+      </div>
+    </div>
+
+    <!-- Conception Date -->
+    <div id="panel-conception" class="panel">
+      <h2>Conception Date</h2>
+      <p class="desc">Enter the calving date to estimate when conception occurred.</p>
+      <div class="field"><label>Calving date</label><input type="date" id="con-calving" /></div>
+      <div class="field"><label>Gestation length (days)</label><input type="number" id="con-gestation" value="282" min="200" max="400" /></div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calcConception()">Calculate</button>
+        <button class="btn-reset" onclick="resetConception()">Reset</button>
+      </div>
+      <div id="con-error" class="error" style="display:none"></div>
+      <div id="con-result" class="result-box" style="display:none">
+        <div class="result-row"><span class="result-label">Estimated date the animal conceived:</span><span class="result-value" id="con-output"></span></div>
+      </div>
+    </div>
+  </div>
+  <p class="footer">Gestation period: 282 days · Return to heat: 21 days</p>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('panel-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function fmt(date) {
+      const d = String(date.getDate()).padStart(2,'0');
+      const m = String(date.getMonth()+1).padStart(2,'0');
+      const y = date.getFullYear();
+      return d + '/' + m + '/' + y;
+    }
+
+    function addDays(date, n) { const d = new Date(date); d.setDate(d.getDate()+n); return d; }
+    function subDays(date, n) { return addDays(date, -n); }
+    function diffDays(a, b) { return Math.round((b-a)/(1000*60*60*24)); }
+
+    function calcDays() {
+      const s = document.getElementById('days-start').value;
+      const e = document.getElementById('days-end').value;
+      const err = document.getElementById('days-error');
+      const res = document.getElementById('days-result');
+      err.style.display='none'; res.style.display='none';
+      if (!s || !e) { err.textContent='Please enter both dates.'; err.style.display='block'; return; }
+      const days = diffDays(new Date(s), new Date(e));
+      if (days < 0) { err.textContent='End date must be after start date.'; err.style.display='block'; return; }
+      document.getElementById('days-output').textContent = days + ' days';
+      res.style.display='block';
+    }
+    function resetDays() {
+      document.getElementById('days-start').value='';
+      document.getElementById('days-end').value='';
+      document.getElementById('days-error').style.display='none';
+      document.getElementById('days-result').style.display='none';
+    }
+
+    function calcRepro() {
+      const m = document.getElementById('repro-mating').value;
+      const g = parseInt(document.getElementById('repro-gestation').value) || 282;
+      const err = document.getElementById('repro-error');
+      const res = document.getElementById('repro-result');
+      err.style.display='none'; res.style.display='none';
+      if (!m) { err.textContent='Please enter the mating date.'; err.style.display='block'; return; }
+      document.getElementById('repro-heat').textContent = fmt(addDays(new Date(m), 21));
+      document.getElementById('repro-calving').textContent = fmt(addDays(new Date(m), g));
+      res.style.display='block';
+    }
+    function resetRepro() {
+      document.getElementById('repro-mating').value='';
+      document.getElementById('repro-gestation').value='282';
+      document.getElementById('repro-error').style.display='none';
+      document.getElementById('repro-result').style.display='none';
+    }
+
+    function calcConception() {
+      const c = document.getElementById('con-calving').value;
+      const g = parseInt(document.getElementById('con-gestation').value) || 282;
+      const err = document.getElementById('con-error');
+      const res = document.getElementById('con-result');
+      err.style.display='none'; res.style.display='none';
+      if (!c) { err.textContent='Please enter the calving date.'; err.style.display='block'; return; }
+      document.getElementById('con-output').textContent = fmt(subDays(new Date(c), g));
+      res.style.display='block';
+    }
+    function resetConception() {
+      document.getElementById('con-calving').value='';
+      document.getElementById('con-gestation').value='282';
+      document.getElementById('con-error').style.display='none';
+      document.getElementById('con-result').style.display='none';
+    }
+  </script>
+</body>
+</html>
